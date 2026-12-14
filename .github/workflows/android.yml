@@ -1,30 +1,45 @@
-name: Android upstream baseline
+name: MRAPRGUILD Android build
 on:
   workflow_dispatch:
   push:
     paths:
       - '.github/workflows/android.yml'
+      - 'scripts/**'
+      - 'themes/**'
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout official Termux source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          path: branding
+      - uses: actions/checkout@v4
         with:
           repository: termux/termux-app
           ref: v0.118.3
+          path: upstream
           submodules: recursive
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build debug APK
+      - name: Apply branding
+        working-directory: upstream
+        run: python3 ../branding/scripts/brand.py
+      - name: Archive corresponding source
+        run: |
+          mkdir -p output
+          tar --exclude=.git -czf output/mraprguild-source.tar.gz upstream branding/scripts branding/themes
+      - name: Build APK
+        working-directory: upstream
         run: bash gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: termux-upstream-baseline
-          path: app/build/outputs/apk/**/*.apk
+          name: mraprguild-development-build
+          path: |
+            upstream/app/build/outputs/apk/**/*.apk
+            output/mraprguild-source.tar.gz
           if-no-files-found: error
