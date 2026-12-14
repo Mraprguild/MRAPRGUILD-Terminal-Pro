@@ -7,6 +7,8 @@ on:
       - 'scripts/**'
       - 'themes/**'
       - 'native/**'
+      - 'addons/**'
+      - 'README.md'
 permissions:
   contents: read
 jobs:
@@ -30,10 +32,18 @@ jobs:
       - name: Apply branding
         working-directory: upstream
         run: python3 ../branding/scripts/brand.py
+      - name: Validate bundled full setup scripts
+        run: |
+          set -euo pipefail
+          find branding/addons/termux-full-setup-theme -type f -name '*.sh' -print0 | xargs -0 -r -n 1 bash -n
+          bash -n branding/addons/termux-full-setup-theme/bin/tw
+          test -f upstream/app/src/main/assets/mraprguild-setup/setup.sh
+          test -f upstream/app/src/main/assets/mraprguild-setup/LICENSE
+          test -f upstream/app/src/main/java/com/termux/app/SetupAddon.java
       - name: Archive corresponding source
         run: |
           mkdir -p output
-          tar --exclude=.git -czf output/mraprguild-source.tar.gz upstream branding/scripts branding/themes branding/native
+          tar --exclude=.git -czf output/mraprguild-source.tar.gz upstream branding/scripts branding/themes branding/native branding/addons
       - name: Build APK
         working-directory: upstream
         run: bash gradlew assembleDebug --no-daemon
