@@ -58,6 +58,32 @@ final class PremiumUi {
         TextView themes=label(a,"Themes",14); themes.setOnClickListener(v->choose(a)); bar.addView(themes);
         root.addView(bar,0,new LinearLayout.LayoutParams(-1,dp(a,52)));
         a.getWindow().setStatusBarColor(0xff100608); a.getWindow().setNavigationBarColor(0xff100608);
+        android.content.BroadcastReceiver battery = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(android.content.Context context, android.content.Intent intent) {
+                int level=intent.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL,-1);
+                int scale=intent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE,-1);
+                int status=intent.getIntExtra(android.os.BatteryManager.EXTRA_STATUS,0);
+                int temp=intent.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE,Integer.MIN_VALUE);
+                if(level<0 || scale<=0) return;
+                String state=status==2?"Charging":status==5?"Full":status==3?"Discharging":status==4?"Not charging":"Unknown";
+                File home=new File(a.getFilesDir(),"home");
+                if(!home.isDirectory()) return;
+                android.util.AtomicFile file=new android.util.AtomicFile(new File(home,".mraprguild-battery"));
+                FileOutputStream out=null;
+                try {
+                    out=file.startWrite();
+                    String value=(100L*level/scale)+"% "+state+(temp==Integer.MIN_VALUE?"":String.format(java.util.Locale.US," • %.1f°C",temp/10.0))+"\n";
+                    out.write(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    file.finishWrite(out);
+                } catch(IOException e){if(out!=null)file.failWrite(out);}
+            }
+        };
+        android.content.IntentFilter filter=new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED);
+        a.registerReceiver(battery,filter);
+        bar.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){
+            public void onViewAttachedToWindow(View v){}
+            public void onViewDetachedFromWindow(View v){try{a.unregisterReceiver(battery);}catch(IllegalArgumentException ignored){}}
+        });
         if(splash) splash(a);
     }
     private static void splash(TermuxActivity a){
