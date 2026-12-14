@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Apply MRAPRGUILD branding to a checked-out upstream Termux tree."""
+from pathlib import Path
+import re
+import xml.etree.ElementTree as ET
+
+root = Path(".")
+res = root / "app/src/main/res"
+ns = "http://schemas.android.com/apk/res/android"
+ET.register_namespace("android", ns)
+manifest = root / "app/src/main/AndroidManifest.xml"
+tree = ET.parse(manifest)
+app = tree.getroot().find("application")
+app.set("{"+ns+"}label", "MRAPRGUILD Termux Pro")
+app.set("{"+ns+"}icon", "@drawable/mraprguild_launcher")
+app.set("{"+ns+"}roundIcon", "@drawable/mraprguild_launcher")
+tree.write(manifest, encoding="utf-8", xml_declaration=True)
+drawable = res / "drawable"
+drawable.mkdir(exist_ok=True)
+(drawable / "mraprguild_launcher.xml").write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+<path android:fillColor="#100608" android:pathData="M0,0H108V108H0Z"/>
+<path android:fillColor="#EF202F" android:pathData="M12,84L24,24L54,52L86,24L96,84L77,84L71,52L54,70L36,52L30,84Z"/>
+<path android:fillColor="#E5E7EB" android:pathData="M24,24L54,52L86,24L80,44L54,68L30,44Z"/>
+</vector>""")
+print("Applied launcher branding; upstream package identity retained.")
