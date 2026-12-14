@@ -54,6 +54,7 @@ final class PremiumUi {
         LinearLayout bar=new LinearLayout(a); bar.setGravity(Gravity.CENTER_VERTICAL); bar.setBackgroundColor(0xff180b10);
         TextView menu=label(a,"☰",22); menu.setContentDescription("Open sessions"); menu.setOnClickListener(v->a.getDrawer().openDrawer(Gravity.LEFT)); bar.addView(menu);
         TextView title=label(a,"MRAPRGUILD",15); bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        TextView setup=label(a,"Setup",14); setup.setContentDescription("MRAPRGUILD full setup"); setup.setOnClickListener(v->SetupAddon.show(a)); bar.addView(setup);
         TextView themes=label(a,"Themes",14); themes.setOnClickListener(v->choose(a)); bar.addView(themes);
         root.addView(bar,0,new LinearLayout.LayoutParams(-1,dp(a,52)));
         a.getWindow().setStatusBarColor(0xff100608); a.getWindow().setNavigationBarColor(0xff100608);
