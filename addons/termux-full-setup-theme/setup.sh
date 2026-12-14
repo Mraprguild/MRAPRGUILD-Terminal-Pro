@@ -65,7 +65,7 @@ backup_file "$TERMUX_DIR/termux.properties"
 backup_file "$TERMUX_DIR/colors.properties"
 
 cp "$SOURCE_DIR/welcome.sh" "$INSTALL_DIR/"
-[ -f "$INSTALL_DIR/config.conf" ] || cp "$SOURCE_DIR/config.conf"
+[ -f "$INSTALL_DIR/config.conf" ] || cp "$SOURCE_DIR/config.conf" "$INSTALL_DIR/config.conf"
 cp "$SOURCE_DIR/theme-manager.sh" "$INSTALL_DIR/"
 cp "$SOURCE_DIR/setup-manager.sh" "$INSTALL_DIR/"
 cp "$SOURCE_DIR/uninstall.sh" "$INSTALL_DIR/"
