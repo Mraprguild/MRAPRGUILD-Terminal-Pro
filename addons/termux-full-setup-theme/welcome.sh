@@ -85,6 +85,10 @@ memory_info() {
 }
 
 battery_info() {
+  if [ -s "$HOME/.mraprguild-battery" ]; then
+    cat "$HOME/.mraprguild-battery"
+    return 0
+  fi
   if has termux-battery-status; then
     local json pct status temp
     json="$(timeout 2 termux-battery-status 2>/dev/null || true)"
@@ -95,10 +99,10 @@ battery_info() {
       printf '%s%% %s' "$pct" "$status"
       [ -n "$temp" ] && printf ' • %s°C' "$temp"
     else
-      printf 'API unavailable'
+      printf 'Battery reading not ready'
     fi
   else
-    printf 'Install Termux:API'
+    printf 'Battery reading not ready'
   fi
 }
 
