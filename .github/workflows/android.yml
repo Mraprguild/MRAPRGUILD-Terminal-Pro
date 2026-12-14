@@ -73,3 +73,24 @@ jobs:
         with:
           name: android-test-results
           path: test-results/
+  release:
+    needs: [build, emulator-test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mraprguild-development-build
+          path: release-files
+      - name: Publish tested development release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="v2.0.0-dev.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          mapfile -d '' files < <(find release-files -type f \( -name '*.apk' -o -name 'mraprguild-source.tar.gz' \) -print0)
+          test "${#files[@]}" -gt 1
+          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --prerelease --title "MRAPRGUILD Termux Pro 2.0 development build" --notes "Public debug APK development preview. Android x86_64 emulator smoke tests passed. ARM device compatibility and full UI testing are not certified. Uses upstream Termux package identity; back up existing data before installation. Corresponding source included."
