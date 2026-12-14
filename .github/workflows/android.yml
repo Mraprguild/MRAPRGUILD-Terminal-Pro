@@ -103,4 +103,4 @@ jobs:
           tag="v2.0.0-dev.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
           mapfile -d '' files < <(find release-files -type f \( -name '*.apk' -o -name 'mraprguild-source.tar.gz' \) -print0)
           test "${#files[@]}" -gt 1
-          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --prerelease --title "MRAPRGUILD Termux Pro 2.0 development build" --notes "Public debug APK development preview. Android x86_64 emulator smoke tests passed. ARM device compatibility and full UI testing are not certified. Uses upstream Termux package identity; back up existing data before installation. Corresponding source included."
+          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --latest --title "MRAPRGUILD Termux Pro 2.0 Public Release" --notes "Public debug APK development preview. Android x86_64 emulator smoke tests passed. ARM device compatibility and full UI testing are not certified. Uses upstream Termux package identity; back up existing data before installation. Corresponding source included."
