@@ -1,0 +1,30 @@
+name: Android upstream baseline
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout official Termux source
+        uses: actions/checkout@v4
+        with:
+          repository: termux/termux-app
+          ref: v0.118.3
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build debug APK
+        run: bash gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: termux-upstream-baseline
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
