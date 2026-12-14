@@ -2,6 +2,12 @@
 
 A branded Android terminal app based on [Termux v0.118.3](https://github.com/termux/termux-app). Features a native red/black toolbar, animated splash and **30 native terminal color themes**.
 
+## Preview
+
+![MRAPRGUILD Full Setup Theme welcome dashboard](https://raw.githubusercontent.com/Mraprguild/termux-full-setup-theme/main/assets/screenshot.png)
+
+*Preview from the original Full Setup Theme project, not a screenshot of the new Android APK.*
+
 ## Integrated MRAPRGUILD Full Setup Theme
 
 The independent [termux-full-setup-theme](https://github.com/Mraprguild/termux-full-setup-theme) project is included as an optional offline-bundled add-on at [addons/termux-full-setup-theme/](addons/termux-full-setup-theme/).
