@@ -23,3 +23,14 @@ drawable.mkdir(exist_ok=True)
 <path android:fillColor="#E5E7EB" android:pathData="M24,24L54,52L86,24L80,44L54,68L30,44Z"/>
 </vector>""")
 print("Applied launcher branding; upstream package identity retained.")
+
+# Integrate native UI without replacing the upstream terminal engine.
+import shutil
+java_dir = root / "app/src/main/java/com/termux/app"
+shutil.copyfile(Path(__file__).resolve().parent.parent / "native/PremiumUi.java", java_dir / "PremiumUi.java")
+activity = java_dir / "TermuxActivity.java"
+source = activity.read_text()
+anchor = "        registerForContextMenu(mTerminalView);"
+assert source.count(anchor) == 1, "Upstream activity changed"
+source = source.replace(anchor, anchor + "\n        PremiumUi.install(this, savedInstanceState == null);")
+activity.write_text(source)
