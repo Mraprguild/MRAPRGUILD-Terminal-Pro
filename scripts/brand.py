@@ -28,6 +28,12 @@ print("Applied launcher branding; upstream package identity retained.")
 import shutil
 java_dir = root / "app/src/main/java/com/termux/app"
 shutil.copyfile(Path(__file__).resolve().parent.parent / "native/PremiumUi.java", java_dir / "PremiumUi.java")
+shutil.copyfile(Path(__file__).resolve().parent.parent / "native/SetupAddon.java", java_dir / "SetupAddon.java")
+# Keep the original shell setup complete and accessible offline from within the APK.
+addon_source = Path(__file__).resolve().parent.parent / "addons/termux-full-setup-theme"
+addon_target = root / "app/src/main/assets/mraprguild-setup"
+shutil.copytree(addon_source, addon_target, dirs_exist_ok=True)
+
 activity = java_dir / "TermuxActivity.java"
 source = activity.read_text()
 anchor = "        registerForContextMenu(mTerminalView);"
