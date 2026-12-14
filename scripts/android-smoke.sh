@@ -19,7 +19,8 @@ adb shell pidof com.termux
 adb shell 'run-as com.termux env PREFIX=/data/data/com.termux/files/usr HOME=/data/data/com.termux/files/home PATH=/data/data/com.termux/files/usr/bin:/system/bin LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib /data/data/com.termux/files/usr/bin/bash -c "set -e; echo TERMINAL_OK; command -v pkg; command -v apt; apt --version; printf test > /data/data/com.termux/files/home/.ci-smoke; cat /data/data/com.termux/files/home/.ci-smoke; rm /data/data/com.termux/files/home/.ci-smoke"' | tee test-results/terminal.txt
 grep -q TERMINAL_OK test-results/terminal.txt
 # Send a command through the visible terminal, not just the app UID shell.
-adb shell input text 'echo%sMRAPRGUILD_UI_OK%s>%s/data/data/com.termux/files/home/.ci-ui'
+sleep 3
+adb shell "input text 'echo%sMRAPRGUILD_UI_OK%s>%s/data/data/com.termux/files/home/.ci-ui'"
 adb shell input keyevent 66
 for i in $(seq 1 20); do
   if adb shell run-as com.termux cat files/home/.ci-ui 2>/dev/null | grep -q MRAPRGUILD_UI_OK; then
